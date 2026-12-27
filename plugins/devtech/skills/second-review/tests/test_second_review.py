@@ -120,7 +120,11 @@ class NothingLeavesUntilGo(Case):
 
     def test_it_says_that_earlier_answers_go_too(self):
         self.assertNotIn("earlier finding", self.review("--go")[1])
-        self.assertIn("1 earlier finding", self.review()[1])
+        self.answer(answer="left", why="Waiting for the bank")
+        said = self.review()[1]
+        self.assertIn("1 earlier finding", said)
+        self.assertIn("Anybody can refund", said)
+        self.assertIn("Waiting for the bank", said)
 
     def test_a_record_of_another_change_does_not_go(self):
         self.review("--go")
@@ -211,6 +215,9 @@ class TheRecord(Case):
         os.mkdir(os.path.join(self.repo, "code"))
         self.answers([dict(FINDING, file="code/app.py")])
         self.assertIn('"code/app.py" line 2', self.review("--go", head=self.commit("Code", {"code/app.py": "x\n"}))[1])
+        gone = self.git("rev-parse", "HEAD")
+        os.remove(os.path.join(self.repo, "code", "app.py"))
+        self.assertIn('"code/app.py" line 2', self.review("--go", base=gone, head=self.commit("Gone", {}))[1])
 
     def test_only_you_can_read_a_record(self):
         self.review("--go")

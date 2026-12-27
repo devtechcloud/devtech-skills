@@ -227,6 +227,8 @@ def review(args):
                for _, r in records(folder) if r and change.holds(r["commit"]) for f in r["findings"]]
     if earlier:
         print("%d earlier finding%s in FOLDER would go too, with what you answered" % (len(earlier), "" if len(earlier) == 1 else "s"))
+        for f in earlier:
+            print("  %s, %s: %s, %s" % tuple(quoted(f[k]) for k in ("file", "title", "answer", "why")))
     if not args.go:
         print("NOTHING SENT. Add --go to send it.")
         return
@@ -238,7 +240,7 @@ def review(args):
         os.mkdir(box)
         change.copy_to(box)
         result = ask(args.reviewer, prompt, box, os.path.realpath(desk), args.model, args.minutes)
-    names = change.names(change.commit)
+    names = change.names(change.commit) + change.names(change.base)
     for f in result["findings"]:
         if f["file"].startswith("code/") and f["file"] not in names:
             f["file"] = f["file"][5:]
