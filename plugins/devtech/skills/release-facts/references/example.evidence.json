@@ -1,0 +1,17 @@
+{
+  "format": "devtech-evidence",
+  "version": 1,
+  "check": "checkout",
+  "build": "0123456789abcdef0123456789abcdef01234567",
+  "environment": "test",
+  "width": 390,
+  "started": "2026-03-02T11:00:00Z",
+  "ended": "2026-03-02T11:04:30Z",
+  "verdict": "PASS",
+  "steps": [
+    {"name": "Add one item to the basket", "ok": true},
+    {"name": "Pay with the test card", "ok": true},
+    {"name": "The order page shows one item", "ok": true}
+  ],
+  "pictures": ["01-basket.png", "02-paid.png", "03-order.png"]
+}

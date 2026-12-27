@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "repository": "example/shop",
+  "branch": "main",
+  "ci": {
+    "workflow": "tests.yml",
+    "required": ["Unit tests"]
+  },
+  "releases": {
+    "tag_prefix": "v"
+  },
+  "test_site": {
+    "environment": "test",
+    "deploy_workflow": "deploy-test.yml",
+    "apps": [
+      {
+        "name": "web",
+        "health_url": "https://test.shop.example/health",
+        "build_field": "build"
+      }
+    ]
+  },
+  "impact_map": ".devtech/impact-map.json",
+  "widths": [1280, 820, 390]
+}

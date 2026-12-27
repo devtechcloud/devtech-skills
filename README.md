@@ -1,0 +1,80 @@
+# devtech-skills
+
+Skills for [Claude Code](https://claude.com/claude-code) that help you put software live without guessing: your own cloud, what to test, and the facts before you release.
+
+They are for people who build with an AI agent and are responsible for what goes live. The agent prepares, checks and explains. You sign up, pay, release and delete.
+
+| Skill | Ask Claude something like | What you get |
+|---|---|---|
+| [`infra`](plugins/devtech/skills/infra/SKILL.md) | "Set up hosting for this project" or "Is this Terraform plan safe to apply?" | An Azure setup in an account you own, with test and production apart, budget alerts and a pipeline. Comes with a [starter](plugins/devtech/skills/infra/starter/README.md) |
+| [`release-impact-walks`](plugins/devtech/skills/release-impact-walks/SKILL.md) | "What do we need to test for this change?" | The journeys to test, worked out from the files that changed. If it cannot tell, it says to test everything |
+| [`release-facts`](plugins/devtech/skills/release-facts/SKILL.md) | "What stands against merging #12?" | What is known, what is missing and what stands in the way. Never "ready" |
+
+## Install
+
+In Claude Code:
+
+```
+/plugin marketplace add devtechcloud/devtech-skills
+/plugin install devtech@devtech-skills
+```
+
+Then ask in your own words, or name a skill: `/devtech:infra`.
+
+To remove it: `/plugin uninstall devtech@devtech-skills`.
+
+## What it looks like
+
+`release-facts`, on a pull request of this repository:
+
+```
+FACTS ONLY, NOT A VERDICT. ...
+  "Skill tests": passed (run 52070495293 attempt 1)
+AGAINST MERGING: it is a draft
+This tool does not see: reviews, the owner's yes, or if an evidence file is true
+```
+
+`infra`, asked to put a gym's booking tool online, does not reach for a hosting company first. It works out what your own Azure account would cost at today's prices, shows that beside the managed platform's price, says which it would pick and why, and leaves the choice to you. Your own cloud is not always the cheaper one, and it says so.
+
+## What you need
+
+| Skill | Needs |
+|---|---|
+| `release-impact-walks` | Git and Python 3.9 or later |
+| `release-facts` | The same, and the GitHub CLI (`gh`), signed in |
+| `infra` | For advice, nothing. To make things: an Azure account, the Azure CLI (`az`), `gh`, `jq` and Terraform |
+
+## What the skills will and will not do
+
+- `release-facts` and `release-impact-walks` only read. They do not merge, release or change settings.
+- `infra` shows each command, and what it costs, before it runs. The starter's setup script changes nothing until it is given `--go`.
+- Making things in Azure costs money, and an Azure budget sends alerts without stopping the spending.
+- A skill is a set of instructions to an AI agent, and an agent can get things wrong. Read a plan before you apply it. Where a rule must hold, such as who may release, enforce it in GitHub and Azure as the pages describe.
+
+## How far along it is
+
+Early. The skills work and are tested, and may still change.
+
+- The starter has been tested against stand-ins for Azure and GitHub, not yet on a real Azure subscription.
+- Azure only, and GitHub only.
+
+## Help
+
+Something wrong or unclear? [Open an issue](https://github.com/devtechcloud/devtech-skills/issues) with what you asked, what happened and what you expected. Leave out passwords, keys, subscription IDs and anything about your customers.
+
+## Working on it
+
+Each skill is a folder in `plugins/devtech/skills/`, with its own tests:
+
+```
+python3 scripts/run_tests.py
+python3 -m unittest discover -s tests
+```
+
+The first runs every skill's tests, the second checks the test runner and the text of the skills. The starter's tests also need `jq` and Terraform, and are skipped without them. GitHub Actions runs everything on each pull request and on `main`, and installs the plugin on a clean machine.
+
+## Licence
+
+[MIT](LICENSE). Use it, change it and share it, and keep the notice.
+
+Made by [Devtech Cloud](https://github.com/devtechcloud).

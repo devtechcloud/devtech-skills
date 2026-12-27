@@ -1,0 +1,73 @@
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  skills:
+    name: Skill tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.9"
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with:
+          terraform_version: 1.16.4
+          terraform_wrapper: false
+      - name: Test the test runner
+        run: python3 -m unittest discover -s tests
+      - name: Run every skill's tests
+        run: python3 scripts/run_tests.py
+      - name: Check the infra starter's scripts and Terraform, with no cloud sign-in
+        run: |
+          shellcheck infra/bootstrap.sh infra/scripts/*.sh
+          terraform fmt -check -recursive infra
+          for environment in test production; do
+            terraform -chdir="infra/$environment" init -backend=false -lockfile=readonly -input=false
+            terraform -chdir="infra/$environment" validate
+          done
+          terraform -chdir=infra/modules/app init -input=false
+          terraform -chdir=infra/modules/app test
+        working-directory: plugins/devtech/skills/infra/starter
+        env:
+          TF_PLUGIN_CACHE_DIR: ${{ runner.temp }}
+
+  install:
+    name: Clean install
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install Claude Code
+        run: npm install --global @anthropic-ai/claude-code@2.1.345
+      - name: Install the plugin as a newcomer would, from this commit
+        run: |
+          claude plugin validate .
+          claude plugin marketplace add "$PWD"
+          claude plugin install devtech@devtech-skills
+          claude plugin details devtech@devtech-skills | tee details.txt
+          for skill in plugins/devtech/skills/*/; do
+            grep -q "$(basename "$skill")" details.txt || { echo "::error::$(basename "$skill") was not installed"; exit 1; }
+          done
+      - name: The installed copy is whole, hidden files too
+        run: |
+          copy=$(find "$HOME/.claude/plugins/cache" -type d -path '*/skills/infra' | head -1)
+          test -n "$copy"
+          diff -r plugins/devtech/skills "$(dirname "$copy")"
+          test -x "$copy/starter/infra/bootstrap.sh"

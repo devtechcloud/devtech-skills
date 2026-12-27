@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "repository": "devtechcloud/devtech-skills",
+  "branch": "main",
+  "ci": {
+    "workflow": "tests.yml",
+    "required": ["Skill tests"]
+  },
+  "releases": null,
+  "test_site": null,
+  "impact_map": null,
+  "widths": [1280, 820, 390]
+}

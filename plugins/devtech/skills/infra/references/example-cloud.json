@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "azure",
+  "tenant": "00000000-0000-0000-0000-000000000000",
+  "tool": "terraform",
+  "environments": [
+    {
+      "name": "test",
+      "subscription": "shop-test",
+      "subscription_id": "11111111-1111-1111-1111-111111111111",
+      "region": "uksouth",
+      "folder": "infra/test",
+      "monthly_budget": 40,
+      "currency": "GBP"
+    },
+    {
+      "name": "production",
+      "subscription": "shop-production",
+      "subscription_id": "22222222-2222-2222-2222-222222222222",
+      "region": "uksouth",
+      "folder": "infra/production",
+      "monthly_budget": 150,
+      "currency": "GBP"
+    }
+  ]
+}

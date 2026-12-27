@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "major_file_count": 40,
+  "walks": {
+    "sign-in": {
+      "title": "Sign in and out as a synthetic user",
+      "steps": [
+        "Open the sign-in page and confirm it renders",
+        "Sign in with the synthetic test account",
+        "Confirm the home page shows the synthetic account name",
+        "Sign out and confirm the sign-in page returns"
+      ]
+    },
+    "browse-catalogue": {
+      "title": "Browse and search the catalogue read-only",
+      "steps": [
+        "Open the catalogue list and confirm items appear",
+        "Search for a known synthetic item and confirm it is found",
+        "Open the item page and confirm its details render"
+      ]
+    },
+    "account-settings": {
+      "title": "View account settings without saving",
+      "steps": [
+        "Open the settings page as the synthetic user",
+        "Confirm each section renders and no save button is pressed"
+      ]
+    }
+  },
+  "rules": [
+    {"paths": ["web/auth/**", "api/auth/**"], "walks": ["sign-in"]},
+    {"paths": ["web/catalogue/**", "api/catalogue/**"], "walks": ["browse-catalogue"]},
+    {"paths": ["web/account/**", "api/account/**"], "walks": ["account-settings", "sign-in"]},
+    {"paths": ["web/**/search*"], "walks": ["browse-catalogue"]}
+  ],
+  "shared": [
+    "package.json",
+    "package-lock.json",
+    "web/shared/**",
+    "api/shared/**",
+    "db/**",
+    "migrations/**",
+    ".github/**",
+    "Dockerfile"
+  ],
+  "ignore": ["docs/**", "**/*.md", "LICENSE"]
+}

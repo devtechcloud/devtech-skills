@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "provider": "azure",
+  "tenant": "CHANGE-ME",
+  "tool": "terraform",
+  "environments": [
+    {
+      "name": "test",
+      "subscription": "CHANGE-ME",
+      "subscription_id": "CHANGE-ME",
+      "region": "uksouth",
+      "folder": "infra/test",
+      "monthly_budget": 10,
+      "currency": "GBP"
+    },
+    {
+      "name": "production",
+      "subscription": "CHANGE-ME",
+      "subscription_id": "CHANGE-ME",
+      "region": "uksouth",
+      "folder": "infra/production",
+      "monthly_budget": 30,
+      "currency": "GBP"
+    }
+  ]
+}

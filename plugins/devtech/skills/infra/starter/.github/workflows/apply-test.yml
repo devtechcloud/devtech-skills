@@ -1,0 +1,33 @@
+name: Apply test
+
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: ID of the run whose plan was read
+        required: true
+        type: string
+      sha256:
+        description: SHA-256 of the plan that was read
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: apply-test
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      actions: read
+      contents: read
+      id-token: write
+    uses: ./.github/workflows/shared-apply.yml
+    with:
+      environment: test
+      run_id: ${{ inputs.run_id }}
+      sha256: ${{ inputs.sha256 }}

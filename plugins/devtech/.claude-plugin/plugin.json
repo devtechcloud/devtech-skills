@@ -1,0 +1,19 @@
+{
+  "name": "devtech",
+  "description": "Skills for putting software live without guessing: your own Azure cloud, what to test, and the facts before a release.",
+  "version": "0.1.0",
+  "author": {
+    "name": "Devtech Cloud",
+    "url": "https://github.com/devtechcloud"
+  },
+  "homepage": "https://github.com/devtechcloud/devtech-skills",
+  "repository": "https://github.com/devtechcloud/devtech-skills",
+  "keywords": [
+    "azure",
+    "terraform",
+    "infrastructure",
+    "release",
+    "testing"
+  ],
+  "license": "MIT"
+}

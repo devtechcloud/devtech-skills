@@ -1,0 +1,4 @@
+# Changes to these can reach production, so the owner reviews them.
+/.github/ @CHANGE-ME
+/.devtech/ @CHANGE-ME
+/infra/ @CHANGE-ME
