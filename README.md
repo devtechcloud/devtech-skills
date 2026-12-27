@@ -1,6 +1,6 @@
 # devtech-skills
 
-Skills for [Claude Code](https://claude.com/claude-code) that help you put software live without guessing: your own cloud, what to test, and the facts before you release.
+Skills for [Claude Code](https://claude.com/claude-code) that help you put software live without guessing: your own cloud, what to test, a second AI to check the first, and the facts before you release.
 
 They are for people who build with an AI agent and are responsible for what goes live. The agent prepares, checks and explains. You sign up, pay, release and delete.
 
@@ -8,6 +8,7 @@ They are for people who build with an AI agent and are responsible for what goes
 |---|---|---|
 | [`infra`](plugins/devtech/skills/infra/SKILL.md) | "Set up hosting for this project" or "Is this Terraform plan safe to apply?" | An Azure setup in an account you own, with test and production apart, budget alerts and a pipeline. Comes with a [starter](plugins/devtech/skills/infra/starter/README.md) |
 | [`release-impact-walks`](plugins/devtech/skills/release-impact-walks/SKILL.md) | "What do we need to test for this change?" | The journeys to test, worked out from the files that changed. If it cannot tell, it says to test everything |
+| [`second-review`](plugins/devtech/skills/second-review/SKILL.md) | "Get Codex to review this before we merge" | A review by a different AI, which can only read. Every finding is kept with its answer, and you see what is still open |
 | [`release-facts`](plugins/devtech/skills/release-facts/SKILL.md) | "What stands against merging #12?" | What is known, what is missing and what stands in the way. Never "ready" |
 
 ## Install
@@ -41,12 +42,14 @@ This tool does not see: reviews, the owner's yes, or if an evidence file is true
 | Skill | Needs |
 |---|---|
 | `release-impact-walks` | Git and Python 3.9 or later |
-| `release-facts` | The same, and the GitHub CLI (`gh`), signed in |
+| `second-review` | The same, with Git 2.41 or later, and Codex and Claude Code on the command line, signed in |
+| `release-facts` | Git, Python 3.9 or later and the GitHub CLI (`gh`), signed in |
 | `infra` | For advice, nothing. To make things: an Azure account, the Azure CLI (`az`), `gh`, `jq` and Terraform |
 
 ## What the skills will and will not do
 
 - `release-facts` and `release-impact-walks` only read. They do not merge, release or change settings.
+- `second-review` sends the project's committed code to the company behind the reviewing AI: OpenAI for Codex, Anthropic for Claude. It lists what would go first, and sends nothing until it is given `--go`.
 - `infra` shows each command, and what it costs, before it runs. The starter's setup script changes nothing until it is given `--go`.
 - Making things in Azure costs money, and an Azure budget sends alerts without stopping the spending.
 - A skill is a set of instructions to an AI agent, and an agent can get things wrong. Read a plan before you apply it. Where a rule must hold, such as who may release, enforce it in GitHub and Azure as the pages describe.
