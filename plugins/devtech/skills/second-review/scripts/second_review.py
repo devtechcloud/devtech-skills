@@ -108,11 +108,21 @@ class Change:
     def changed(self):
         return self.files("diff", "--no-renames", "--name-only", self.base, self.commit)
 
+    def holds(self, commit):
+        return line("merge-base", commit, self.commit, ok=(0, 1, 128)) == commit
+
+    def names(self, commit):
+        return self.files("ls-tree", "-r", "--name-only", "--full-tree", commit)
+
     def private(self):
-        """Committed files that look as if they should not go to another company."""
-        keys = self.read("grep", "-lzE", "-e", "-----BEGIN [A-Z ]*PRIVATE KEY", self.commit, ok=(0, 1)).split(b"\0")
-        held = {name.decode("utf-8", "replace").split(":", 1)[1] for name in keys if name}
-        return sorted(held | {name for name in self.files("ls-tree", "-r", "--name-only", self.commit) if PRIVATE.search(name)})
+        """Files that look as if they should not go to another company. The diff shows what the change removed, so those count too."""
+        found, changed = set(), set(self.changed())
+        for commit in (self.commit, self.base):
+            keys = self.read("grep", "-lzE", "-e", "-----BEGIN [A-Z ]*PRIVATE KEY", commit, ok=(0, 1)).split(b"\0")
+            held = {name.decode("utf-8", "replace").split(":", 1)[1] for name in keys if name}
+            held |= {name for name in self.names(commit) if PRIVATE.search(name)}
+            found |= held if commit == self.commit else held & changed
+        return sorted(found)
 
     def copy_to(self, box):
         code = os.path.join(box, "code")
@@ -189,12 +199,12 @@ def ask(reviewer, prompt, box, desk, model, minutes):
 
 
 def save(folder, record):
-    os.makedirs(folder, exist_ok=True)
+    os.makedirs(folder, mode=0o700, exist_ok=True)
     number = 1
     while True:
         path = os.path.join(folder, "review-%s-%d.json" % (record["commit"][:12], number))
         try:
-            with open(path, "x", encoding="utf-8") as f:
+            with open(path, "x", encoding="utf-8", opener=lambda name, flags: os.open(name, flags, 0o600)) as f:
                 json.dump(record, f, indent=2, ensure_ascii=False)
                 f.write("\n")
             return path
@@ -213,11 +223,14 @@ def review(args):
     print("%s, by %s, can read these and every other file committed at %s" % (args.reviewer, COMPANY[args.reviewer], change.commit[:12]))
     for name in change.private():
         print("LOOK YOURSELF: %s would go too. Is it free of passwords, keys and people's data?" % quoted(name))
+    earlier = [{k: f.get(k, "") for k in ("title", "file", "answer", "why")}
+               for _, r in records(folder) if r and change.holds(r["commit"]) for f in r["findings"]]
+    if earlier:
+        print("%d earlier finding%s in FOLDER would go too, with what you answered" % (len(earlier), "" if len(earlier) == 1 else "s"))
     if not args.go:
         print("NOTHING SENT. Add --go to send it.")
         return
     prompt = PROMPT % "\n".join(quoted(name) for name in changed)
-    earlier = [dict({k: f.get(k, "") for k in ("title", "file", "answer", "why")}) for _, r in records(folder) if r for f in r["findings"]]
     if earlier:
         prompt += EARLIER % json.dumps(earlier, indent=1)
     with tempfile.TemporaryDirectory(prefix="second-review-") as desk:
@@ -225,8 +238,10 @@ def review(args):
         os.mkdir(box)
         change.copy_to(box)
         result = ask(args.reviewer, prompt, box, os.path.realpath(desk), args.model, args.minutes)
+    names = change.names(change.commit)
     for f in result["findings"]:
-        f["file"] = f["file"][5:] if f["file"].startswith("code/") else f["file"]
+        if f["file"].startswith("code/") and f["file"] not in names:
+            f["file"] = f["file"][5:]
     findings = [dict({k: f[k] for k in ("title", "severity", "file", "line", "problem", "fix")}, answer="", commit="", why="")
                 for f in sorted(result["findings"], key=lambda f: SEVERITIES.index(f["severity"]))]
     path = save(folder, {"at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="microseconds"), "base": change.base, "commit": change.commit,
@@ -239,12 +254,12 @@ def review(args):
         print("No findings is not proof that there are no faults.")
 
 
-def standing(finding, reviewed, commit):
-    """How one finding stands, from its answer."""
+def standing(finding, later):
+    """How one finding stands, from its answer. `later` holds the commits built on the reviewed one."""
     answer, why = finding.get("answer"), str(finding.get("why") or "").strip()
     if answer == "fixed":
         fix = str(finding.get("commit") or "")
-        if not HEX40.fullmatch(fix) or fix not in line("rev-list", "%s..%s" % (reviewed, commit), ok=(0, 128)).split():
+        if fix not in later:
             return "OPEN", "called fixed, but its commit is not one made after the review in this change"
         return "Fixed", "in " + fix[:12]
     if answer == "not_a_fault" and why:
@@ -270,10 +285,11 @@ def status(args):
             print("  LOOK YOURSELF: %s wrote this and %s reviewed it. The same AI tends to miss the same things." % ((record["writer"],) * 2))
         if not count:
             print("  No findings is not proof that there are no faults.")
+        later = set(line("rev-list", "--ancestry-path", "%s..%s" % (record["commit"], change.commit), ok=(0, 128)).split())
         for f in record["findings"]:
-            stands, more = standing(f, record["commit"], change.commit)
+            stands, more = standing(f, later)
             print("  %s: %s, %s, %s line %d. %s" % (stands, f["severity"], quoted(f["title"]), quoted(f["file"]), f["line"], more))
-        if line("merge-base", record["commit"], change.commit, ok=(0, 1, 128)) == record["commit"]:
+        if change.holds(record["commit"]):
             waiting -= set(line("rev-list", "%s..%s" % (record["base"], record["commit"]), ok=(0, 128)).split())
     if waiting:
         print("NOT REVIEWED: %d commit%s of this change" % (len(waiting), "" if len(waiting) == 1 else "s"))

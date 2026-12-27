@@ -109,6 +109,25 @@ class NothingLeavesUntilGo(Case):
             self.assertIn('LOOK YOURSELF: "%s"' % name, said)
         self.assertNotIn('LOOK YOURSELF: "fine.py"', said)
 
+    def test_a_secret_the_change_removes_is_in_the_diff_so_it_is_pointed_at_too(self):
+        self.git("switch", "-q", "main")
+        self.commit("Bad", {".env": "A=1\n", "deploy.txt": "-----BEGIN PRIVATE KEY-----\n"})
+        self.git("switch", "-qc", "clean")
+        os.remove(os.path.join(self.repo, ".env"))
+        _, said = self.review(head=self.commit("Clean", {"deploy.txt": "none\n"}))
+        for name in (".env", "deploy.txt"):
+            self.assertIn('LOOK YOURSELF: "%s"' % name, said)
+
+    def test_it_says_that_earlier_answers_go_too(self):
+        self.assertNotIn("earlier finding", self.review("--go")[1])
+        self.assertIn("1 earlier finding", self.review()[1])
+
+    def test_a_record_of_another_change_does_not_go(self):
+        self.review("--go")
+        self.git("switch", "-qc", "another", "main")
+        other = self.commit("Another", {"other.py": "x\n"})
+        self.assertNotIn("earlier finding", self.review(head=other)[1])
+
     def test_it_names_the_other_company_for_claude(self):
         self.assertIn("Anthropic", self.review(writer="codex", reviewer="claude")[1])
 
@@ -139,6 +158,9 @@ class WhatTheReviewerGets(Case):
         self.assertEqual(self.given()["files"]["code/link"], self.seen)
 
     def test_your_own_git_state_is_left_alone(self):
+        with open(os.path.join(self.repo, "app.py"), "a") as f:
+            f.write("staged\n")
+        self.git("add", "-A")
         before = self.git("status", "--porcelain", "--branch"), self.git("worktree", "list"), self.git("write-tree")
         self.review("--go")
         self.assertEqual(before, (self.git("status", "--porcelain", "--branch"), self.git("worktree", "list"), self.git("write-tree")))
@@ -185,6 +207,16 @@ class TheRecord(Case):
         self.answers([dict(FINDING, file="code/app.py")])
         self.assertIn('"app.py" line 2', self.review("--go")[1])
 
+    def test_a_project_folder_called_code_keeps_its_name(self):
+        os.mkdir(os.path.join(self.repo, "code"))
+        self.answers([dict(FINDING, file="code/app.py")])
+        self.assertIn('"code/app.py" line 2', self.review("--go", head=self.commit("Code", {"code/app.py": "x\n"}))[1])
+
+    def test_only_you_can_read_a_record(self):
+        self.review("--go")
+        self.assertEqual(os.stat(self.records()[0]).st_mode & 0o777, 0o600)
+        self.assertEqual(os.stat(self.out).st_mode & 0o777, 0o700)
+
     def test_it_never_replaces_an_earlier_record(self):
         self.review("--go")
         self.review("--go")
@@ -193,7 +225,7 @@ class TheRecord(Case):
     def test_a_review_that_failed_is_not_a_review(self):
         good = self.env["ANSWER"]
         for name, answer, code in (("empty", "", "0"), ("not json", "looks good", "0"), ("wrong shape", '{"findings": "none"}', "0"),
-                                   ("no severity", '{"read": "x", "findings": [{"title": "x"}]}', "0"), ("nothing read", '{"read": " ", "findings": []}', "0"), ("exit 1", good, "1")):
+                                   ("no severity", '{"read": "x", "findings": [{"title": "x"}]}', "0"), ("another severity", json.dumps({"read": "x", "findings": [dict(FINDING, severity="huge")]}), "0"), ("nothing read", '{"read": " ", "findings": []}', "0"), ("exit 1", good, "1")):
             with self.subTest(name):
                 self.env.update(ANSWER=answer, CODE=code)
                 done, said = self.review("--go")
@@ -253,6 +285,15 @@ class Status(Case):
         fix = self.commit("Fix", {"app.py": "one\nsafe refund\n"})
         self.answer(answer="fixed", commit=fix)
         self.assertNotIn("OPEN: ", self.status(fix)[1])
+
+    def test_a_commit_that_came_in_from_main_is_not_a_fix(self):
+        self.review("--go")
+        self.git("switch", "-q", "main")
+        elsewhere = self.commit("Elsewhere", {"elsewhere.py": "x\n"})
+        self.git("switch", "-q", "change")
+        self.git("merge", "-q", "--no-edit", "main")
+        self.answer(answer="fixed", commit=elsewhere)
+        self.assertIn("OPEN: ", self.status(self.git("rev-parse", "HEAD"))[1])
 
     def test_not_a_fault_needs_a_reason_and_is_still_shown(self):
         self.review("--go")
