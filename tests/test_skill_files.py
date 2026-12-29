@@ -24,12 +24,16 @@ class SkillFiles(unittest.TestCase):
 
     def test_the_heading_names_the_skill_and_says_when_to_use_it(self):
         for path, text in self.each("SKILL.md"):
-            head = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: (.+)\n---\n", text)
+            head = re.match(r"---\nname: ([a-z0-9-]+)\ndescription: (.+)\n(?:disable-model-invocation: true\n)?(?:argument-hint: \".+\"\n)?---\n", text)
             self.assertTrue(head, "needs a name line and a description line")
             self.assertEqual(head.group(1), os.path.basename(os.path.dirname(path)))
             self.assertLessEqual(len(head.group(2)), 1024)
             self.assertIn("Use ", head.group(2))
             self.assertNotRegex(head.group(2), r": | #|^[^A-Za-z0-9]", "YAML would read this as something else")
+
+    def test_council_runs_only_when_typed(self):
+        text = read(os.path.join(ROOT, "plugins", "devtech", "skills", "council", "SKILL.md"))
+        self.assertIn("\ndisable-model-invocation: true\n", text.split("\n---\n")[0] + "\n")
 
     def test_links_to_files_lead_somewhere(self):
         for path, text in self.each("**/*.md"):

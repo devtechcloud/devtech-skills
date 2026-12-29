@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "devtech-skills",
-  "description": "Skills for putting software live without guessing: your own Azure cloud, what to test, a second AI to review the first, and the facts before a release.",
+  "description": "Skills for putting software live without guessing: your own Azure cloud, what to test, a second AI to review the first, and the facts before a release. Plus a council for hard business decisions.",
   "owner": {
     "name": "Devtech Cloud",
     "url": "https://github.com/devtechcloud"
@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "devtech",
-      "description": "Skills for putting software live without guessing: your own Azure cloud, what to test, a second AI to review the first, and the facts before a release.",
+      "description": "Skills for putting software live without guessing: your own Azure cloud, what to test, a second AI to review the first, and the facts before a release. Plus a council for hard business decisions.",
       "source": "./plugins/devtech",
       "homepage": "https://github.com/devtechcloud/devtech-skills"
     }
