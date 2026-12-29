@@ -1,16 +1,21 @@
 # devtech-skills
 
-Skills for [Claude Code](https://claude.com/claude-code) that help you put software live without guessing: your own cloud, what to test, a second AI to check the first, and the facts before you release. One more, `council`, is for the business decisions around it.
+Skills for [Claude Code](https://claude.com/claude-code) that help you put software live without guessing: your own cloud, a second AI to check the first, what to test, and the facts before you release. One more, `council`, is for the business decisions around it.
 
 They are for people who build with an AI agent and are responsible for what goes live. The agent prepares, checks and explains. You sign up, pay, release and delete.
 
-| Skill | Ask Claude something like | What you get |
-|---|---|---|
-| [`infra`](plugins/devtech/skills/infra/SKILL.md) | "Set up hosting for this project" or "Is this Terraform plan safe to apply?" | An Azure setup in an account you own, with test and production apart, budget alerts and a pipeline. Comes with a [starter](plugins/devtech/skills/infra/starter/README.md) |
-| [`release-impact-walks`](plugins/devtech/skills/release-impact-walks/SKILL.md) | "What do we need to test for this change?" | The journeys to test, worked out from the files that changed. If it cannot tell, it says to test everything |
-| [`second-review`](plugins/devtech/skills/second-review/SKILL.md) | "Get Codex to review this before we merge" | A review by a different AI, which can only read. Every finding is kept with its answer, and you see what is still open |
-| [`council`](plugins/devtech/skills/council/SKILL.md) | `/devtech:council Should we open a second site?` | One verdict on a hard business decision, from separate advisers, each asked on its own. It runs only when you type it |
-| [`release-facts`](plugins/devtech/skills/release-facts/SKILL.md) | "What stands against merging #12?" | What is known, what is missing and what stands in the way. Never "ready" |
+Use them in this order. You can also use any one on its own.
+
+| When | Skill | Ask Claude something like | What you get |
+|---|---|---|---|
+| 1. Once, at the start | [`infra`](plugins/devtech/skills/infra/SKILL.md) | "Set up hosting for this project" or "Is this Terraform plan safe to apply?" | An Azure setup in an account you own, with test and production apart, budget alerts and a pipeline. Comes with a [starter](plugins/devtech/skills/infra/starter/README.md) |
+| 2. Before you merge a change | [`second-review`](plugins/devtech/skills/second-review/SKILL.md) | "Get Codex to review this before we merge" | A review by a different AI, which can only read. Every finding is kept with its answer, and you see what is still open |
+| 3. When the review is settled | [`release-impact-walks`](plugins/devtech/skills/release-impact-walks/SKILL.md) | "What do we need to test for this change?" | The journeys to test, worked out from the files that changed. If it cannot tell, it says to test everything |
+| 4. Before you merge, and again before you release | [`release-facts`](plugins/devtech/skills/release-facts/SKILL.md) | "What stands against merging #12?" | What is known, what is missing and what stands in the way. Never "ready" |
+
+The review comes before the testing because fixing what it finds changes the code, and a test counts only for the code it was run on. Steps 2 to 4 repeat for each change.
+
+**At any time:** [`council`](plugins/devtech/skills/council/SKILL.md) gives one verdict on a hard business decision, from separate advisers, each asked on its own. It runs only when you type it, such as `/devtech:council Should we open a second site?`
 
 ## Install
 
@@ -42,11 +47,11 @@ This tool does not see: reviews, the owner's yes, or if an evidence file is true
 
 | Skill | Needs |
 |---|---|
-| `release-impact-walks` | Git and Python 3.9 or later |
-| `second-review` | The same, with Git 2.41 or later, and Codex and Claude Code on the command line, signed in |
-| `council` | Nothing more. Codex, signed in, if you want another company's AI on it |
-| `release-facts` | Git, Python 3.9 or later and the GitHub CLI (`gh`), signed in |
 | `infra` | For advice, nothing. To make things: an Azure account, the Azure CLI (`az`), `gh`, `jq` and Terraform |
+| `second-review` | Git 2.41 or later, Python 3.9 or later, and Codex and Claude Code on the command line, signed in |
+| `release-impact-walks` | Git and Python 3.9 or later |
+| `release-facts` | Git, Python 3.9 or later and the GitHub CLI (`gh`), signed in |
+| `council` | Nothing more. Codex, signed in, if you want another company's AI on it |
 
 ## What the skills will and will not do
 

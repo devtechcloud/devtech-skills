@@ -62,6 +62,8 @@ Done when production's next plan shows no changes, or the owner has said to stop
 
 Tell the person what was made, what it costs a month, what was tested, and what is missing or was not checked.
 
+Then say what comes next: before a change to the product is merged, `second-review` has a different AI read it.
+
 ## Rules
 
 1. **Test first**, in a subscription of its own with sign-ins of its own. Neither environment's sign-in has rights in the other.

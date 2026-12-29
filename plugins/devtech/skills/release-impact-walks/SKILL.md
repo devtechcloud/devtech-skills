@@ -43,6 +43,8 @@ Verify that both revisions resolve and the baseline is an ancestor. Stop if the 
 3. Default to read-only checks. Use synthetic fixtures only. Exercise the project's supported widths, including desktop and phone. For actions that send, charge or create records, check authority and isolation before acting. Avoid repeating writes just to cover another width.
 4. Record the base and candidate, affected files, selected walks and rationale, environment, widths, results, tester, time and sanitised evidence. Separate passed, failed, blocked and untested checks. Never include credentials or personal data.
 
+**What comes next:** `release-facts` reads the evidence for that commit and shows what is still missing. If the change has not had its `second-review` yet, do that first: a fix would make these results out of date.
+
 ## When planning recovery
 
 Verify previous builds before selective deployment. Recheck all affected services after deployment and again after recovery. On interruption, read the deployed versions before retrying. Use the project's recovery procedure for data changes. A clean rollback still leaves a failed release.
