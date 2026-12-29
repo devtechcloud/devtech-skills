@@ -51,7 +51,9 @@ Run it on the newest commit. Then tell the owner, in this order:
 3. How many were fixed, and each one you called not a fault, with your reason.
 4. The question: do they want it merged?
 
-**The owner merges, or says yes to this commit after reading that.** "Merge it if the review is good", said beforehand, is not that yes, because nobody had seen the findings. For what else stands against merging, use the `release-facts` skill.
+**The owner merges, or says yes to this commit after reading that.** "Merge it if the review is good", said beforehand, is not that yes, because nobody had seen the findings.
+
+**What comes next:** with the findings settled, `release-impact-walks` works out what to test on this commit, and `release-facts` shows what else blocks the pull request. A fix made after testing is a new commit, so review it and test again.
 
 ## What it cannot do
 
