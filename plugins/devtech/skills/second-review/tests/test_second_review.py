@@ -179,14 +179,18 @@ class WhatTheReviewerGets(Case):
         self.review("--go")
         args = self.given()["args"]
         self.assertNotIn("--sandbox", args, "Codex drops the file rules below when it is given --sandbox")
-        given = [args[i + 1] for i, a in enumerate(args) if a in ("-c", "--config")]
-        self.assertEqual(sorted(given), sorted([
-            "project_doc_max_bytes=0",
-            'default_permissions="review"',
-            'permissions.review.filesystem={":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}',
-            "permissions.review.network.enabled=false",
-            'shell_environment_policy.inherit="core"']), "every setting is named here, so that nobody can add a wider one unseen")
-        self.assertNotIn("--add-dir", args)
+        # The whole command, so that nobody can add a wider setting unseen, however it is written.
+        for name in ("-C", "--output-schema", "-o"):
+            args[args.index(name) + 1] = "PATH"
+        self.assertEqual(args[:args.index("--disable")], [
+            "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--strict-config",
+            "--no-read-memories", "--no-subagents", "--web-search", "disabled", "--color", "never", "-c", "project_doc_max_bytes=0",
+            "-c", 'default_permissions="review"',
+            "-c", 'permissions.review.filesystem={":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}',
+            "-c", "permissions.review.network.enabled=false", "-c", 'shell_environment_policy.inherit="core"',
+            "-C", "PATH", "--output-schema", "PATH", "-o", "PATH"])
+        rest = args[args.index("--disable"):]
+        self.assertEqual((set(rest[:-1:2]), rest[-1]), ({"--disable"}, "-"))
 
     def test_codex_cannot_use_the_apps_connected_to_the_account(self):
         self.review("--go")
