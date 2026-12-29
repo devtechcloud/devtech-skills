@@ -9,7 +9,7 @@ They are for people who build with an AI agent and are responsible for what goes
 | [`infra`](plugins/devtech/skills/infra/SKILL.md) | "Set up hosting for this project" or "Is this Terraform plan safe to apply?" | An Azure setup in an account you own, with test and production apart, budget alerts and a pipeline. Comes with a [starter](plugins/devtech/skills/infra/starter/README.md) |
 | [`release-impact-walks`](plugins/devtech/skills/release-impact-walks/SKILL.md) | "What do we need to test for this change?" | The journeys to test, worked out from the files that changed. If it cannot tell, it says to test everything |
 | [`second-review`](plugins/devtech/skills/second-review/SKILL.md) | "Get Codex to review this before we merge" | A review by a different AI, which can only read. Every finding is kept with its answer, and you see what is still open |
-| [`council`](plugins/devtech/skills/council/SKILL.md) | `/devtech:council Should we open a second site?` | One verdict on a hard business decision, from separate advisers who cannot see each other's answers. It runs only when you type it |
+| [`council`](plugins/devtech/skills/council/SKILL.md) | `/devtech:council Should we open a second site?` | One verdict on a hard business decision, from separate advisers, each asked on its own. It runs only when you type it |
 | [`release-facts`](plugins/devtech/skills/release-facts/SKILL.md) | "What stands against merging #12?" | What is known, what is missing and what stands in the way. Never "ready" |
 
 ## Install
@@ -61,6 +61,7 @@ This tool does not see: reviews, the owner's yes, or if an evidence file is true
 
 Early. The skills work and are tested, and may still change.
 
+- `council` is instructions only, with no code to test. It has been tried by hand on two made-up businesses.
 - The starter has been tested against stand-ins for Azure and GitHub, not yet on a real Azure subscription.
 - Azure only, and GitHub only.
 
@@ -70,7 +71,7 @@ Something wrong or unclear? [Open an issue](https://github.com/devtechcloud/devt
 
 ## Working on it
 
-Each skill is a folder in `plugins/devtech/skills/`, with its own tests:
+Each skill is a folder in `plugins/devtech/skills/`. Those with scripts have their own tests:
 
 ```
 python3 scripts/run_tests.py

@@ -32,9 +32,9 @@ Every adviser sees the brief, so keep these out of it:
 |---|---|
 | Names of the business, staff, customers and suppliers | "a dentist", "one customer" |
 | Anything told in confidence | The general risk: "test each option against losing one dentist" |
-| Turnover, profit, pay, cash and debts | A ratio: "the fit-out costs about two years' profit" |
+| Turnover, profit, pay, cash and debts | A size in words: "the fit-out is large against a normal year's profit" |
 
-Search the brief for each of those before step 2.
+A ratio beside a real amount gives the private figure away: a 120,000 fit-out that costs "two years' profit" says the profit is 60,000. Search the brief for each of these, and for any sum that leads back to one, before step 2.
 
 ## 2. Ask the advisers, all at once
 
@@ -45,17 +45,28 @@ Search the brief for each of those before step 2.
 | Delivery | Hours, people, and what breaks when it grows |
 | Outsider, a different company's AI | The whole decision, and what the question gets wrong |
 
-Swap a seat when the decision needs another, such as a landlord or a lender. Always keep a customer. Give the first three to separate agents, each with the brief's path, its seat and this:
+Swap a seat when the decision needs another, such as a landlord or a lender. Always keep a customer. Start one new agent for each seat except the outsider, so two markets means four agents. Do not use forks: a fork has already read the private records and your own answer. Put the brief itself in each prompt, not its path, with the seat, what that seat judges, and this:
 
-> Read only the brief. Answer each numbered question from your seat, with a position and a number where one applies. Then give the strongest reason you could be wrong, and the cheapest test that would show it. Mark anything not in the brief as your assumption. 300 words at most.
+> Use only the brief below, and open no files. Answer each numbered question from your seat, with a position and a number where one applies. Then give the strongest reason you could be wrong, and the cheapest test that would show it. Mark anything not in the brief as your assumption. 300 words at most.
 
-**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. With Codex installed and signed in, put the same instruction and the brief in `ask.md`, then run it from a new empty folder:
+**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
 
 ```sh
-codex exec --sandbox read-only --skip-git-repo-check -C "$EMPTY" -o "$FOLDER/outsider.md" - < "$FOLDER/ask.md"
+FOLDER="/full/path/to/the/council/folder"
+EMPTY="$(mktemp -d)"
+rm -f "$FOLDER/outsider.md"
+codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check \
+  --no-read-memories --no-subagents --web-search disabled -c project_doc_max_bytes=0 \
+  --disable shell_tool --disable unified_exec --disable apps --disable plugins --disable hooks \
+  --disable browser_use --disable in_app_browser --disable computer_use \
+  -C "$EMPTY" -o "$FOLDER/outsider.md" - < "$FOLDER/ask.md"
+echo "exit $?"
+rmdir "$EMPTY"
 ```
 
-Without a yes, or without another AI, leave the seat empty and say so in the verdict. Do not fill it with another Claude.
+Keep every flag. A read-only sandbox alone still lets Codex read the owner's other files and use the apps connected to their account, such as email. If Codex refuses a flag, it needs updating. The answer counts only if the exit is 0 and `outsider.md` is there.
+
+Without a yes, without another AI, or if the run fails, leave the seat empty and say so in the verdict. Do not fill it with another Claude.
 
 ## 3. Give the verdict
 

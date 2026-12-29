@@ -31,6 +31,10 @@ class SkillFiles(unittest.TestCase):
             self.assertIn("Use ", head.group(2))
             self.assertNotRegex(head.group(2), r": | #|^[^A-Za-z0-9]", "YAML would read this as something else")
 
+    def test_council_runs_only_when_typed(self):
+        text = read(os.path.join(ROOT, "plugins", "devtech", "skills", "council", "SKILL.md"))
+        self.assertIn("\ndisable-model-invocation: true\n", text.split("\n---\n")[0] + "\n")
+
     def test_links_to_files_lead_somewhere(self):
         for path, text in self.each("**/*.md"):
             for target in re.findall(r"\]\(([^)#\s]+)[^)]*\)", text):
