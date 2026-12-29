@@ -49,7 +49,7 @@ Swap a seat when the decision needs another, such as a landlord or a lender. Alw
 
 > Use only the brief below, and open no files. Answer each numbered question from your seat, with a position and a number where one applies. Then give the strongest reason you could be wrong, and the cheapest test that would show it. Mark anything not in the brief as your assumption. 300 words at most.
 
-**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
+**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. Codex also sends the owner's own standing instructions, `AGENTS.md` and `AGENTS.override.md` in `~/.codex` (or `$CODEX_HOME`). If either exists, show it with the brief, and do not send if it holds anything private. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
 
 ```sh
 (
@@ -61,6 +61,7 @@ Swap a seat when the decision needs another, such as a landlord or a lender. Alw
   codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check \
     --no-read-memories --no-subagents --web-search disabled --strict-config \
     -c project_doc_max_bytes=0 -c 'model_provider="openai"' \
+    -c skills.include_instructions=false -c include_environment_context=false \
     --disable shell_tool --disable unified_exec --disable view_image --disable apps --disable plugins \
     --disable hooks --disable browser_use --disable in_app_browser --disable computer_use \
     -C "$EMPTY" -o "$FOLDER/outsider.md" - < "$FOLDER/ask.md"
@@ -92,5 +93,5 @@ Save `verdict.md`, one page, and give the owner the same in plain words:
 
 - It cannot tell you what customers will do. It gives you a test to find out.
 - It is not legal, tax or medical advice. Name the person to ask.
-- It sends nothing but the brief, and that only with a yes. It does not spend, publish or change a price. The owner does.
-- The Claude advisers may still see the owner's standing instructions in `CLAUDE.md`. Those stay with Claude: only the brief goes to the outsider.
+- It sends nothing without a yes. It does not spend, publish or change a price. The owner does.
+- The Claude advisers may still see the owner's standing instructions in `CLAUDE.md`. Those stay with Claude. The outsider gets the brief, and the Codex instructions shown with it.

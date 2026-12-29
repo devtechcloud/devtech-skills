@@ -61,7 +61,7 @@ This tool does not see: reviews, the owner's yes, or if an evidence file is true
 
 Early. The skills work and are tested, and may still change.
 
-- `council` has no tests of its own. It has been tried by hand on three made-up businesses.
+- No automated test runs `council` from start to finish. It has been tried by hand on three made-up businesses.
 - The starter has been tested against stand-ins for Azure and GitHub, not yet on a real Azure subscription.
 - Azure only, and GitHub only.
 
