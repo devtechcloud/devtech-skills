@@ -179,12 +179,14 @@ class WhatTheReviewerGets(Case):
         self.review("--go")
         args = self.given()["args"]
         self.assertNotIn("--sandbox", args, "Codex drops the file rules below when it is given --sandbox")
-        self.assertIn('default_permissions="review"', args)
-        rules = next(a for a in args if a.startswith("permissions.review.filesystem="))
-        for rule in ('":minimal"="read"', '":slash_tmp"="deny"', '":tmpdir"="deny"', '":workspace_roots"={"."="read"}'):
-            self.assertIn(rule, rules)
-        self.assertNotIn("write", rules)
-        self.assertIn("permissions.review.network.enabled=false", args)
+        given = [args[i + 1] for i, a in enumerate(args) if a in ("-c", "--config")]
+        self.assertEqual(sorted(given), sorted([
+            "project_doc_max_bytes=0",
+            'default_permissions="review"',
+            'permissions.review.filesystem={":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}',
+            "permissions.review.network.enabled=false",
+            'shell_environment_policy.inherit="core"']), "every setting is named here, so that nobody can add a wider one unseen")
+        self.assertNotIn("--add-dir", args)
 
     def test_codex_cannot_use_the_apps_connected_to_the_account(self):
         self.review("--go")

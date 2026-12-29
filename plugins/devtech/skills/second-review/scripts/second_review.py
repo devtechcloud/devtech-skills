@@ -182,6 +182,7 @@ def ask(reviewer, prompt, box, desk, model, minutes):
         command = [program, "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--strict-config",
                    "--no-read-memories", "--no-subagents", "--web-search", "disabled", "--color", "never", "-c", "project_doc_max_bytes=0",
                    "-c", 'default_permissions="review"', "-c", "permissions.review.filesystem=" + CODEX_READS, "-c", "permissions.review.network.enabled=false",
+                   "-c", 'shell_environment_policy.inherit="core"',  # not the passwords and tokens held there
                    "-C", box, "--output-schema", schema, "-o", answer]
         for feature in CODEX_OFF:
             command += ["--disable", feature]

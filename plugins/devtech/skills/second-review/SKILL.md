@@ -56,7 +56,7 @@ Run it on the newest commit. Then tell the owner, in this order:
 ## What it cannot do
 
 - It cannot tell if a fix works or a reason holds. The second AI can miss things too, so keep your tests and the people who read the code.
-- The commands `codex` runs can read the copy and the computer's own system files, and nothing else of yours. They cannot write or reach the network, and Codex gets none of the apps connected to your account. It needs a recent Codex, tested with 0.180.0: an older one that does not know these rules stops, and nothing is reviewed.
+- The commands `codex` runs can read the copy and the computer's own system files, and nothing else of yours. They cannot write, reach the network or see the passwords and tokens in your environment variables, and Codex gets none of the apps connected to your account. It needs a recent Codex, tested with 0.180.0: an older one that does not know these rules stops, and nothing is reviewed.
 - Codex also sends your own standing instructions, from `AGENTS.override.md` or else `AGENTS.md` in `~/.codex` (or `$CODEX_HOME`). On a computer an employer manages, their settings can loosen these limits.
 - It does not see submodules or the contents of large files kept in Git LFS.
 - Anyone who can edit a record can change what it says. Where a review must happen, make it a required check or a required review in GitHub.
