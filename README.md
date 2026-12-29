@@ -84,4 +84,4 @@ The first runs every skill's tests, the second checks the test runner and the te
 
 [MIT](LICENSE). Use it, change it and share it, and keep the notice.
 
-Made by [Devtech Cloud](https://github.com/devtechcloud).
+Made by [Devtech Cloud](https://devtechcloud.com/?utm_source=github&utm_medium=referral&utm_campaign=skills-launch&utm_content=readme). We help teams [build with AI agents safely](https://devtechcloud.com/agentic-engineering/?utm_source=github&utm_medium=referral&utm_campaign=skills-launch&utm_content=readme).
