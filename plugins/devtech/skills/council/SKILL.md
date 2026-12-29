@@ -49,7 +49,7 @@ Swap a seat when the decision needs another, such as a landlord or a lender. Alw
 
 > Use only the brief below, and open no files. Answer each numbered question from your seat, with a position and a number where one applies. Then give the strongest reason you could be wrong, and the cheapest test that would show it. Mark anything not in the brief as your assumption. 300 words at most.
 
-**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. Codex also sends the owner's own standing instructions, `AGENTS.md` and `AGENTS.override.md` in `~/.codex` (or `$CODEX_HOME`). If either exists, show it with the brief, and do not send if it holds anything private. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
+**The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. Codex also sends the owner's own standing instructions, from `AGENTS.override.md` or else `AGENTS.md` in `~/.codex` (or `$CODEX_HOME`). If there are any, show them with the brief, and do not send if they hold anything private. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
 
 ```sh
 (
