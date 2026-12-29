@@ -13,9 +13,9 @@ If one good answer or one fact would settle it, say so and answer it without the
 
 ## 1. Write the brief
 
-Read what the owner has: their files, prices, website and records. Ask only for what you cannot find and the decision turns on. Where two sources disagree, use the newer and say so.
+Read what the owner has: their files, prices, website and records. Ask only for what you cannot find and the decision turns on. Where two sources disagree, use the one in force, such as a signed lease over a newer draft, and say so. If it is unclear and matters, ask.
 
-Choose a folder that lasts, outside any repository, such as `~/council/2027-01-15-second-site`. Tell the owner where it is. Save two files there:
+Make a new folder for this run, somewhere that lasts and outside any repository, such as `~/council/2027-01-15-second-site`. If the name is taken, add a number. Tell the owner where it is. Save two files there:
 
 **`before.md`**: your own answer now, in three lines. The council is judged against it.
 
@@ -52,19 +52,23 @@ Swap a seat when the decision needs another, such as a landlord or a lender. Alw
 **The outsider needs the owner's yes.** Show them the brief, name the company it goes to, and wait. With Codex installed and signed in, write `ask.md`: "You are the outsider. Judge the whole decision, and say what the question itself gets wrong", then the instruction above, then the brief. Run this as one command, with the council's folder filled in:
 
 ```sh
-FOLDER="/full/path/to/the/council/folder"
-EMPTY="$(mktemp -d)"
-rm -f "$FOLDER/outsider.md"
-codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check \
-  --no-read-memories --no-subagents --web-search disabled -c project_doc_max_bytes=0 \
-  --disable shell_tool --disable unified_exec --disable apps --disable plugins --disable hooks \
-  --disable browser_use --disable in_app_browser --disable computer_use \
-  -C "$EMPTY" -o "$FOLDER/outsider.md" - < "$FOLDER/ask.md"
-echo "exit $?"
-rmdir "$EMPTY"
+(
+  set -eu
+  FOLDER="/full/path/to/the/council/folder"
+  EMPTY="$(mktemp -d)"
+  trap 'rmdir "$EMPTY"' EXIT
+  rm -f "$FOLDER/outsider.md"
+  codex exec --sandbox read-only --ephemeral --ignore-user-config --ignore-rules --skip-git-repo-check \
+    --no-read-memories --no-subagents --web-search disabled --strict-config \
+    -c project_doc_max_bytes=0 -c 'model_provider="openai"' \
+    --disable shell_tool --disable unified_exec --disable view_image --disable apps --disable plugins \
+    --disable hooks --disable browser_use --disable in_app_browser --disable computer_use \
+    -C "$EMPTY" -o "$FOLDER/outsider.md" - < "$FOLDER/ask.md"
+  test -s "$FOLDER/outsider.md"
+)
 ```
 
-Keep every flag. A read-only sandbox alone still lets Codex read the owner's other files and use the apps connected to their account, such as email. If Codex refuses a flag, it needs updating. The answer counts only if the exit is 0 and `outsider.md` is there.
+Keep every flag. A read-only sandbox alone still lets Codex read the owner's other files and use the apps connected to their account, such as email. If Codex refuses a flag, it needs updating. On a computer an employer manages, their settings can still send the brief through another company: ask first. The answer counts only if the whole command ends with exit 0.
 
 Without a yes, without another AI, or if the run fails, leave the seat empty and say so in the verdict. Do not fill it with another Claude.
 
@@ -88,4 +92,5 @@ Save `verdict.md`, one page, and give the owner the same in plain words:
 
 - It cannot tell you what customers will do. It gives you a test to find out.
 - It is not legal, tax or medical advice. Name the person to ask.
-- It does not send, spend, publish or change a price. The owner does.
+- It sends nothing but the brief, and that only with a yes. It does not spend, publish or change a price. The owner does.
+- The Claude advisers may still see the owner's standing instructions in `CLAUDE.md`. Those stay with Claude: only the brief goes to the outsider.
