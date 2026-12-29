@@ -172,9 +172,25 @@ class WhatTheReviewerGets(Case):
     def test_codex_can_only_read(self):
         self.review("--go")
         args = self.given()["args"]
-        self.assertEqual(args[args.index("--sandbox") + 1], "read-only")
-        for flag in ("--ephemeral", "--ignore-user-config", "project_doc_max_bytes=0"):
+        for flag in ("--ephemeral", "--ignore-user-config", "--strict-config", "project_doc_max_bytes=0"):
             self.assertIn(flag, args)
+
+    def test_codex_can_read_nothing_outside_the_copy(self):
+        self.review("--go")
+        args = self.given()["args"]
+        self.assertNotIn("--sandbox", args, "Codex drops the file rules below when it is given --sandbox")
+        self.assertIn('default_permissions="review"', args)
+        rules = next(a for a in args if a.startswith("permissions.review.filesystem="))
+        for rule in ('":minimal"="read"', '":slash_tmp"="deny"', '":tmpdir"="deny"', '":workspace_roots"={"."="read"}'):
+            self.assertIn(rule, rules)
+        self.assertNotIn("write", rules)
+        self.assertIn("permissions.review.network.enabled=false", args)
+
+    def test_codex_cannot_use_the_apps_connected_to_the_account(self):
+        self.review("--go")
+        args = self.given()["args"]
+        off = {args[i + 1] for i, a in enumerate(args) if a == "--disable"}
+        self.assertLessEqual({"apps", "plugins", "hooks", "browser_use", "in_app_browser", "computer_use", "view_image"}, off)
 
     def test_claude_can_only_read(self):
         self.review("--go", writer="codex", reviewer="claude")

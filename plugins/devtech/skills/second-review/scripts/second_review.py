@@ -134,6 +134,12 @@ class Change:
             f.write(self.read("diff", "--no-ext-diff", "--no-textconv", "--no-color", self.base, self.commit))
 
 
+# What the commands Codex runs may read: the tools a computer needs to run them, and the copy.
+CODEX_READS = '{":minimal"="read",":slash_tmp"="deny",":tmpdir"="deny",":workspace_roots"={"."="read"}}'
+# Email, calendars and anything else connected to the owner's account are not for a reviewer.
+CODEX_OFF = ("apps", "plugins", "hooks", "browser_use", "in_app_browser", "computer_use", "view_image")
+
+
 def folder_outside(folder, root):
     folder = os.path.realpath(folder)
     need(os.path.commonpath([folder, os.path.realpath(root)]) != os.path.realpath(root),
@@ -172,9 +178,13 @@ def ask(reviewer, prompt, box, desk, model, minutes):
     with open(schema, "w", encoding="utf-8") as f:
         json.dump(SCHEMA, f)
     if reviewer == "codex":
-        command = [program, "exec", "--sandbox", "read-only", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check",
+        # No --sandbox: with it, Codex drops these file rules and can read the whole computer.
+        command = [program, "exec", "--ephemeral", "--ignore-user-config", "--ignore-rules", "--skip-git-repo-check", "--strict-config",
                    "--no-read-memories", "--no-subagents", "--web-search", "disabled", "--color", "never", "-c", "project_doc_max_bytes=0",
+                   "-c", 'default_permissions="review"', "-c", "permissions.review.filesystem=" + CODEX_READS, "-c", "permissions.review.network.enabled=false",
                    "-C", box, "--output-schema", schema, "-o", answer]
+        for feature in CODEX_OFF:
+            command += ["--disable", feature]
     else:
         command = [program, "-p", "--safe-mode", "--restricted", "--strict-mcp-config", "--no-session-persistence", "--tools", "Read,Grep,Glob",
                    "--permission-mode", "dontAsk", "--output-format", "json", "--json-schema", json.dumps(SCHEMA)]
